@@ -1,4 +1,3 @@
-# FAQ 
 **How do I build the WDF source?**
 We currently don’t support building WDF source code. 
 
