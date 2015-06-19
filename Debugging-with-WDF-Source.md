@@ -2,7 +2,8 @@ This page describes how you can step through WDF source code in the debugger whi
 
 ## OS Requirements
 
-In order to perform debugging with WDF source, your target machine must be running one of the Windows 10 builds available through the Windows Insider Program. The build must be from March 2015 or later.
+In order to perform debugging with WDF source, your target machine must be running one of the Windows 10 builds available through the Windows Insider Pro
+gram. The build must be from March 2015 or later.
 
 ## Debugging in WinDbg
 
@@ -10,21 +11,38 @@ If you haven't used WinDbg before, we strongly recommend you start your learning
 
 If you're familiar with the basics of WinDbg usage, then you'll find that debugging with the WDF source is very simple.
 
-### Option 1: Download the WDF Source Code
+### Option 1: Configure WinDbg to Retrieve Source Code
 
-First, download the source from GitHub, either by cloning the repo or by downloading the repo as a zip and extracting it. In WinDbg, set the source path to point to your local copy of the WDF code. For example, if the source is located at c:\wdf-source, you can use the following command to set the source path.
+When debugging a WDF driver running on a Windows 10 target machine, WinDbg can be configured to automatically retrieve the right source for the version of WDF you're debugging against. This is referred to as ['source-level debugging'](http://blogs.msdn.com/b/windows_hardware_and_driver_developer_blog/archive/2015/06/18/source-level-debugging-of-wdf-code.aspx "Windows Driver Blog"). Follow these steps to configure the debugger:
+
+1. Set the default symbol path using .symfix. This sets the symbol path to point to [Microsoft symbol server](https://msdl.microsoft.com/download/symbols "Microsoft symbol server").
+   
+   `kd> .symfix`
+
+2. Set the default source path using .srcfix. This sets the source path to srv*. This tells the debugger to retrieve source files from locations specified in the target modules' symbol files.
+    
+    `kd> .srcfix`
+    `Source search path is: SRV*`
+
+3. Reload symbols using .reload, and confirm that the Wdf01000.sys symbols (or Wudfx02000.dll for UMDF) are source-indexed. As shown in the output of !lmi below, the Wdf01000.sys PDB is source indexed. If yours is not, see the WinDbg Setup section later in this post.
+    
+    `kd> .reload`
+    `...`
+ 
+    `kd> !lmi wdf01000.sys`
+    `Loaded Module Info: [wdf01000.sys] `
+    `...`
+    `Load Report: private symbols & lines, source indexed `
+    `C:\...\Wdf01000.pdb\...\Wdf01000.pdb`
+
+You're all set! For more details on how source-level debugging works or troubleshooting tips see the [Hardware and Driver Developer Blog](http://blogs.msdn.com/b/windows_hardware_and_driver_developer_blog/archive/2015/06/18/source-level-debugging-of-wdf-code.aspx "Windows Driver Blog").
+
+
+### Option 2: Download the WDF Source Code Locally
+
+Download the source from GitHub, either by cloning the repo or by downloading the repo as a zip and extracting it. In WinDbg, set the source path to point to your local copy of the WDF code. For example, if the source is located at c:\wdf-source, you can use the following command to set the source path.
 
     .srcpath+ c:\wdf-source\src\framework
-
-### Option 2: Download Source-Indexed WDF PDBs
-
-You can download source-indexed WDF PDBs (x86 and amd64) for the [win-10.0.10041.0](https://github.com/Microsoft/Windows-Driver-Frameworks/releases/tag/win-10.0.10041.0 "WDF release win-10.0.10041.0") release. Saving these locally and pointing WinDbg to them will allow you to step through the WDF source code hosted on GitHub, without the need to clone our repo.
-
-1. Download [wdf-pdb.zip](https://github.com/Microsoft/Windows-Driver-Frameworks/releases/download/win-10.0.10041.0/wdf-pdb.zip "WDF Source-Indexed PDBs") and extract it locally, say to `c:\wdf-pdb`.
-
-2. Break into WinDbg and set `.sympath+ c:\wdf-pdb`.
-
-3. If you previously downloaded WDF symbols from the Microsoft symbol server, you may need to unload the framework modules and clear the symbol cache with `.reload /u Wudfx02000.dll` and `.reload /o /f Wudfx02000.dll`. Replace `Wudfx02000.dll` with `Wdf01000.sys` for KMDF.
 
 ---
 
