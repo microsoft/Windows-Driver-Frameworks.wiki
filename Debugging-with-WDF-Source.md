@@ -11,32 +11,15 @@ If you haven't used WinDbg before, we strongly recommend you start your learning
 
 If you're familiar with the basics of WinDbg usage, then you'll find that debugging with the WDF source is very simple.
 
-### Option 1: Configure WinDbg to Retrieve Source Code
+### Option 1: Automatic Source-level Debugging
 
-When debugging a WDF driver running on a Windows 10 target machine, WinDbg can be configured to automatically retrieve the right source for the version of WDF you're debugging against. This is referred to as ['source-level debugging'](http://blogs.msdn.com/b/windows_hardware_and_driver_developer_blog/archive/2015/06/18/source-level-debugging-of-wdf-code.aspx "Windows Driver Blog"). Follow these steps to configure the debugger:
+When debugging a WDF driver loaded on a Windows 10 target machine, WinDbg will automatically retrieve the framework source code. See our [Source-level Debugging](http://blogs.msdn.com/b/windows_hardware_and_driver_developer_blog/archive/2015/06/19/source-level-debugging-of-wdf-code.aspx "Windows Driver Dev Blog") blog post for more details. Generally all you need to do is call the following commands:
 
-1. Set the default symbol path using .symfix. This sets the symbol path to point to [Microsoft symbol server](https://msdl.microsoft.com/download/symbols "Microsoft symbol server").
-   
-   `kd> .symfix`
+    kd> .symfix
+    kd> .reload
+    kd> .srcfix
 
-2. Set the default source path using .srcfix. This sets the source path to srv*. This tells the debugger to retrieve source files from locations specified in the target modules' symbol files.
-    
-    `kd> .srcfix`
-    `Source search path is: SRV*`
-
-3. Reload symbols using .reload, and confirm that the Wdf01000.sys symbols (or Wudfx02000.dll for UMDF) are source-indexed. As shown in the output of !lmi below, the Wdf01000.sys PDB is source indexed. If yours is not, see the WinDbg Setup section later in this post.
-    
-    `kd> .reload`
-    `...`
- 
-    `kd> !lmi wdf01000.sys`
-    `Loaded Module Info: [wdf01000.sys] `
-    `...`
-    `Load Report: private symbols & lines, source indexed `
-    `C:\...\Wdf01000.pdb\...\Wdf01000.pdb`
-
-You're all set! For more details on how source-level debugging works or troubleshooting tips see the [Hardware and Driver Developer Blog](http://blogs.msdn.com/b/windows_hardware_and_driver_developer_blog/archive/2015/06/18/source-level-debugging-of-wdf-code.aspx "Windows Driver Blog").
-
+These tell WinDbg to set the symbol path to the Microsoft Public Symbol Server, fetch the PDB symbol files, and read the source paths from the PDBs.
 
 ### Option 2: Download the WDF Source Code Locally
 
